@@ -71,7 +71,6 @@
     <string name="today_collapse_later_cd">Collapse later tasks</string>
     <string name="today_task_checkbox_cd">Mark %1$s as done</string>
     <string name="today_routine_steps_summary">%1$d steps · %2$d min</string>
-    <string name="today_focus_coming_soon">Focus mode arrives in Phase 6</string>
     <string name="today_routine_coming_soon">Routine runner arrives in Phase 8</string>
 
     <!-- Phase 5: Plan -->
@@ -84,4 +83,25 @@
     <string name="plan_moved_tomorrow">Moved to tomorrow</string>
     <string name="plan_moved_next_slot">Moved to %1$s</string>
     <string name="plan_no_free_slot">No free slot left on this day</string>
+
+    <!-- Phase 6: Focus -->
+    <string name="focus_back_cd">Leave focus mode</string>
+    <string name="focus_of_minutes">of %1$d min</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_done">Done</string>
+    <string name="focus_plus_five">+5 min</string>
+    <string name="focus_stuck_button">Stuck? Make it smaller</string>
+    <string name="focus_stuck_title">Pick one tiny first step</string>
+    <string name="focus_stuck_option_1">Open it and read the first line</string>
+    <string name="focus_stuck_option_2">Do just 2 minutes</string>
+    <string name="focus_stuck_option_3">Write the next 3 steps</string>
+    <string name="focus_stuck_custom_hint">Or type your own tiny step</string>
+    <string name="focus_stuck_start_custom">Start 5 min</string>
+    <string name="focus_finished_title">Nice. %1$d minutes done.</string>
+    <string name="focus_finished_break_title">Break complete. Ready when you are.</string>
+    <string name="focus_take_break">Take a 5-minute break</string>
+    <string name="focus_next_task">Next task</string>
+    <string name="focus_break_label">5-minute break</string>
+    <string name="focus_default_title">Focus session</string>
 </resources>

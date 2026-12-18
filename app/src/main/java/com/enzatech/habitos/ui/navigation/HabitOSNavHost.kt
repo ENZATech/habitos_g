@@ -24,23 +24,36 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.enzatech.habitos.R
 import com.enzatech.habitos.di.AppContainer
+import com.enzatech.habitos.ui.focus.FocusRoute
 import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.plan.PlanRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 import com.enzatech.habitos.ui.today.TodayRoute
 
+const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
+
 @Composable
 fun HabitOSAppScaffold(container: AppContainer? = null) {
     val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute?.startsWith("focus/") != true
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = { HabitOSBottomBar(navController = navController) },
+        bottomBar = {
+            if (showBottomBar) {
+                HabitOSBottomBar(navController = navController)
+            }
+        },
     ) { innerPadding ->
         HabitOSNavHost(
             navController = navController,
@@ -74,6 +87,9 @@ fun HabitOSNavHost(
                             restoreState = true
                         }
                     },
+                    onStartFocus = { taskId ->
+                        navController.navigate("focus/$taskId")
+                    },
                 )
             } else {
                 TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
@@ -98,6 +114,19 @@ fun HabitOSNavHost(
         }
         composable(route = HabitOSDestination.ME.route) {
             TabPlaceholderScreen(title = stringResource(id = R.string.nav_me))
+        }
+        composable(
+            route = FOCUS_ROUTE_PATTERN,
+            arguments = listOf(navArgument("taskId") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val taskId = backStackEntry.arguments?.getLong("taskId") ?: 0L
+            if (container != null) {
+                FocusRoute(
+                    taskId = taskId,
+                    container = container,
+                    onExit = { navController.popBackStack() },
+                )
+            }
         }
     }
 }
