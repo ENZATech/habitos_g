@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HabitOS</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="nav_today">Today</string>
+    <string name="nav_inbox">Inbox</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_routines">Routines</string>
+    <string name="nav_me">Me</string>
+
+    <!-- Phase 1 placeholders -->
+    <string name="placeholder_coming_soon">Coming up in the next phases</string>
+    <string name="cd_progress_percent">%1$d percent complete</string>
 </resources>
