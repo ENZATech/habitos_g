@@ -54,6 +54,7 @@ import com.enzatech.habitos.ui.theme.HabitOSTheme
 fun TodayRoute(
     container: AppContainer,
     onOpenInbox: () -> Unit,
+    onStartFocus: (Long) -> Unit,
 ) {
     val vm: TodayViewModel = viewModel(
         factory = TodayViewModel.factory(
@@ -74,7 +75,7 @@ fun TodayRoute(
         onOpenEditor = vm::openEditor,
         onCloseEditor = vm::closeEditor,
         onSaveEditor = vm::saveEditor,
-        onStartFocus = { vm.showComingSoonMessage(R.string.today_focus_coming_soon) },
+        onStartFocus = onStartFocus,
         onRunRoutine = { vm.showComingSoonMessage(R.string.today_routine_coming_soon) },
         onOpenInbox = onOpenInbox,
         onClearSnackbar = vm::clearSnackbarMessage,
