@@ -32,6 +32,7 @@ import com.enzatech.habitos.R
 import com.enzatech.habitos.di.AppContainer
 import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
+import com.enzatech.habitos.ui.today.TodayRoute
 
 @Composable
 fun HabitOSAppScaffold(container: AppContainer? = null) {
@@ -60,7 +61,22 @@ fun HabitOSNavHost(
         modifier = modifier.fillMaxSize(),
     ) {
         composable(route = HabitOSDestination.TODAY.route) {
-            TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
+            if (container != null) {
+                TodayRoute(
+                    container = container,
+                    onOpenInbox = {
+                        navController.navigate(HabitOSDestination.INBOX.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            } else {
+                TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
+            }
         }
         composable(route = HabitOSDestination.INBOX.route) {
             if (container != null) {

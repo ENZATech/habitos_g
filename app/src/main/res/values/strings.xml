@@ -51,4 +51,26 @@
     <string name="editor_subtask_add_cd">Add subtask</string>
     <string name="editor_subtask_remove_cd">Remove subtask</string>
     <string name="editor_save">Save</string>
+
+    <!-- Phase 4: Today -->
+    <string name="today_done_count">%1$d of %2$d done</string>
+    <string name="today_section_big3">Your Big 3</string>
+    <string name="today_section_now">Now</string>
+    <string name="today_section_next">Next</string>
+    <string name="today_section_later">Later (%1$d)</string>
+    <string name="today_section_routines">Routines today</string>
+    <string name="today_start_button">Start</string>
+    <string name="today_run_button">Run</string>
+    <string name="today_big3_limit_message">Pick the 3 that matter most</string>
+    <string name="today_empty_title">Nothing planned yet</string>
+    <string name="today_empty_body">Choose up to 3 small things to focus on today.</string>
+    <string name="today_empty_action">Pick your Big 3</string>
+    <string name="today_switch_to_timeline_cd">Switch to timeline view</string>
+    <string name="today_switch_to_list_cd">Switch to list view</string>
+    <string name="today_expand_later_cd">Expand later tasks</string>
+    <string name="today_collapse_later_cd">Collapse later tasks</string>
+    <string name="today_task_checkbox_cd">Mark %1$s as done</string>
+    <string name="today_routine_steps_summary">%1$d steps · %2$d min</string>
+    <string name="today_focus_coming_soon">Focus mode arrives in Phase 6</string>
+    <string name="today_routine_coming_soon">Routine runner arrives in Phase 8</string>
 </resources>
