@@ -73,4 +73,15 @@
     <string name="today_routine_steps_summary">%1$d steps · %2$d min</string>
     <string name="today_focus_coming_soon">Focus mode arrives in Phase 6</string>
     <string name="today_routine_coming_soon">Routine runner arrives in Phase 8</string>
+
+    <!-- Phase 5: Plan -->
+    <string name="plan_schedule_fab">Schedule</string>
+    <string name="plan_unscheduled_header">Unscheduled (%1$d)</string>
+    <string name="plan_prev_week_cd">Previous week</string>
+    <string name="plan_next_week_cd">Next week</string>
+    <string name="plan_menu_move_tomorrow">Move to tomorrow</string>
+    <string name="plan_menu_move_next_slot">Move to next free slot</string>
+    <string name="plan_moved_tomorrow">Moved to tomorrow</string>
+    <string name="plan_moved_next_slot">Moved to %1$s</string>
+    <string name="plan_no_free_slot">No free slot left on this day</string>
 </resources>

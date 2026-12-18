@@ -20,6 +20,8 @@ class AreaRepository(private val dao: LifeAreaDao) {
 
 class TaskRepository(private val dao: TaskDao) {
     fun observeTasksForDay(epochDay: Long): Flow<List<TaskEntity>> = dao.observeTasksForDay(epochDay)
+    fun observeTasksInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<TaskEntity>> =
+        dao.observeTasksInRange(startEpochDay, endEpochDay)
     fun observeInboxTasks(): Flow<List<TaskEntity>> = dao.observeInboxTasks()
     fun observeOpenTasksBeforeDay(epochDay: Long): Flow<List<TaskEntity>> = dao.observeOpenTasksBeforeDay(epochDay)
     fun observeSubtasks(parentId: Long): Flow<List<TaskEntity>> = dao.observeSubtasks(parentId)

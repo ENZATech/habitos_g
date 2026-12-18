@@ -29,6 +29,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE parentTaskId IS NULL AND scheduledEpochDay = :epochDay ORDER BY startMinute IS NULL, startMinute ASC, createdAtMillis ASC")
     fun observeTasksForDay(epochDay: Long): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE parentTaskId IS NULL AND scheduledEpochDay BETWEEN :startEpochDay AND :endEpochDay ORDER BY scheduledEpochDay ASC, startMinute IS NULL, startMinute ASC, createdAtMillis ASC")
+    fun observeTasksInRange(startEpochDay: Long, endEpochDay: Long): Flow<List<TaskEntity>>
+
     @Query("SELECT * FROM tasks WHERE parentTaskId IS NULL AND status = 'INBOX' ORDER BY createdAtMillis DESC")
     fun observeInboxTasks(): Flow<List<TaskEntity>>
 

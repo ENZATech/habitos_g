@@ -31,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import com.enzatech.habitos.R
 import com.enzatech.habitos.di.AppContainer
 import com.enzatech.habitos.ui.inbox.InboxRoute
+import com.enzatech.habitos.ui.plan.PlanRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 import com.enzatech.habitos.ui.today.TodayRoute
 
@@ -86,7 +87,11 @@ fun HabitOSNavHost(
             }
         }
         composable(route = HabitOSDestination.PLAN.route) {
-            TabPlaceholderScreen(title = stringResource(id = R.string.nav_plan))
+            if (container != null) {
+                PlanRoute(container = container)
+            } else {
+                TabPlaceholderScreen(title = stringResource(id = R.string.nav_plan))
+            }
         }
         composable(route = HabitOSDestination.ROUTINES.route) {
             TabPlaceholderScreen(title = stringResource(id = R.string.nav_routines))

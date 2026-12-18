@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,11 +52,79 @@ private const val START_MINUTE = START_HOUR * 60
 private const val END_MINUTE = END_HOUR * 60
 private val HOUR_HEIGHT = 64.dp
 private val LABEL_WIDTH = 52.dp
+private val COLUMN_GAP = 4.dp
 
 data class TimelineTaskBlock(
     val task: TaskEntity,
     val area: LifeAreaEntity?,
 )
+
+private data class PositionedBlock(
+    val item: TimelineTaskBlock,
+    val startMin: Int,
+    val endMin: Int,
+    val column: Int,
+    val columnCount: Int,
+)
+
+private fun layoutTimelineBlocks(blocks: List<TimelineTaskBlock>): List<PositionedBlock> {
+    val visible = blocks.mapNotNull { item ->
+        val rawStart = item.task.startMinute ?: return@mapNotNull null
+        val rawEnd = rawStart + item.task.durationMin.coerceAtLeast(15)
+        if (rawStart >= END_MINUTE || rawEnd <= START_MINUTE) return@mapNotNull null
+        val clampedStart = rawStart.coerceIn(START_MINUTE, END_MINUTE - 15)
+        val clampedEnd = rawEnd.coerceIn(clampedStart + 15, END_MINUTE)
+        Triple(item, clampedStart, clampedEnd)
+    }.sortedWith(compareBy<Triple<TimelineTaskBlock, Int, Int>> { it.second }.thenBy { it.third })
+
+    if (visible.isEmpty()) return emptyList()
+
+    val result = mutableListOf<PositionedBlock>()
+    var cluster = mutableListOf<Triple<TimelineTaskBlock, Int, Int>>()
+    var clusterMaxEnd = -1
+
+    fun flushCluster() {
+        if (cluster.isEmpty()) return
+        val colEnds = mutableListOf<Int>()
+        val assigned = cluster.map { entry ->
+            val colIndex = colEnds.indexOfFirst { it <= entry.second }
+            val chosen = if (colIndex >= 0) {
+                colEnds[colIndex] = entry.third
+                colIndex
+            } else {
+                colEnds.add(entry.third)
+                colEnds.lastIndex
+            }
+            entry to chosen
+        }
+        val totalCols = colEnds.size.coerceAtLeast(1)
+        assigned.forEach { (entry, col) ->
+            result.add(
+                PositionedBlock(
+                    item = entry.first,
+                    startMin = entry.second,
+                    endMin = entry.third,
+                    column = col,
+                    columnCount = totalCols,
+                ),
+            )
+        }
+        cluster = mutableListOf()
+    }
+
+    visible.forEach { entry ->
+        if (cluster.isEmpty() || entry.second < clusterMaxEnd) {
+            cluster.add(entry)
+            if (entry.third > clusterMaxEnd) clusterMaxEnd = entry.third
+        } else {
+            flushCluster()
+            cluster.add(entry)
+            clusterMaxEnd = entry.third
+        }
+    }
+    flushCluster()
+    return result
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -89,6 +156,7 @@ fun DayTimeline(
         }
     }
 
+    val positioned = remember(blocks) { layoutTimelineBlocks(blocks) }
     val totalHeight = HOUR_HEIGHT * (END_HOUR - START_HOUR)
 
     Box(
@@ -102,7 +170,6 @@ fun DayTimeline(
                 .fillMaxWidth()
                 .height(totalHeight),
         ) {
-            // Hour grid lines
             for (hour in START_HOUR..END_HOUR) {
                 val topDp = HOUR_HEIGHT * (hour - START_HOUR)
                 Row(
@@ -127,53 +194,52 @@ fun DayTimeline(
                 }
             }
 
-            // Task blocks
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(start = LABEL_WIDTH + 4.dp, end = 8.dp),
             ) {
                 val isDark = HabitOSTheme.colors.isDark
-                blocks.forEach { item ->
-                    val start = item.task.startMinute ?: return@forEach
-                    if (start >= END_MINUTE || start + item.task.durationMin <= START_MINUTE) return@forEach
+                val availableWidth = maxWidth
 
-                    val clampedStart = start.coerceIn(START_MINUTE, END_MINUTE - 15)
-                    val visibleMin = item.task.durationMin.coerceAtLeast(15)
-                        .coerceAtMost(END_MINUTE - clampedStart)
-                    val topDp = HOUR_HEIGHT * ((clampedStart - START_MINUTE) / 60f)
-                    val heightDp = (HOUR_HEIGHT * (visibleMin / 60f)).coerceAtLeast(36.dp)
+                positioned.forEach { block ->
+                    val cols = block.columnCount
+                    val blockWidth = (availableWidth - COLUMN_GAP * (cols - 1)) / cols
+                    val offsetX = (blockWidth + COLUMN_GAP) * block.column
+                    val topDp = HOUR_HEIGHT * ((block.startMin - START_MINUTE) / 60f)
+                    val heightDp = (HOUR_HEIGHT * ((block.endMin - block.startMin) / 60f)).coerceAtLeast(36.dp)
 
-                    val areaTokens = item.area?.let { AreaPalette.fromHex(it.colorHex) }
+                    val areaTokens = block.item.area?.let { AreaPalette.fromHex(it.colorHex) }
                     val accent = areaTokens?.accent
-                        ?: item.area?.let { parseHexColor(it.colorHex) }
+                        ?: block.item.area?.let { parseHexColor(it.colorHex) }
                         ?: MaterialTheme.colorScheme.primary
                     val fill = if (isDark) {
                         accent.copy(alpha = 0.22f)
                     } else {
                         areaTokens?.lightFill ?: accent.copy(alpha = 0.16f)
                     }
-                    val isDone = item.task.status == TaskStatus.DONE
+                    val isDone = block.item.task.status == TaskStatus.DONE
+                    val rawStart = block.item.task.startMinute ?: block.startMin
 
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = fill,
                         border = BorderStroke(1.dp, accent.copy(alpha = 0.6f)),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = topDp)
+                            .offset(x = offsetX, y = topDp)
+                            .width(blockWidth)
                             .height(heightDp)
                             .clip(MaterialTheme.shapes.medium)
                             .combinedClickable(
-                                onClick = { onBlockClick(item.task) },
-                                onLongClick = { onBlockLongPress?.invoke(item.task) },
+                                onClick = { onBlockClick(block.item.task) },
+                                onLongClick = { onBlockLongPress?.invoke(block.item.task) },
                             ),
                     ) {
                         Column(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         ) {
                             Text(
-                                text = item.task.title,
+                                text = block.item.task.title,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textDecoration = if (isDone) TextDecoration.LineThrough else TextDecoration.None,
@@ -181,17 +247,17 @@ fun DayTimeline(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${formatMinuteOfDay(start)} · ${item.task.durationMin}m",
+                                text = "${formatMinuteOfDay(rawStart)} · ${block.item.task.durationMin}m",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
                 }
             }
 
-            // Coral "now" marker
             if (showNowLine && nowMinute in START_MINUTE..END_MINUTE) {
                 val nowTopDp = HOUR_HEIGHT * ((nowMinute - START_MINUTE) / 60f)
                 Row(
