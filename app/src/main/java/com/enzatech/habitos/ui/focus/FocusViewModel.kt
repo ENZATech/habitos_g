@@ -9,6 +9,7 @@ import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.db.TaskStatus
 import com.enzatech.habitos.data.repo.FocusRepository
 import com.enzatech.habitos.data.repo.TaskRepository
+import com.enzatech.habitos.notifications.ReminderScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ class FocusViewModel(
     private val initialTaskId: Long,
     private val taskRepository: TaskRepository,
     private val focusRepository: FocusRepository,
+    private val reminderScheduler: ReminderScheduler? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FocusUiState())
@@ -132,7 +134,7 @@ class FocusViewModel(
             val finished = session.copy(status = FocusSessionStatus.DONE, remainingMsWhenPaused = 0L)
             focusRepository.update(finished)
             activeSession = finished
-            onSessionFinishedHook(finished)
+            onSessionFinishedHook(finished, title)
             _uiState.update {
                 it.copy(
                     title = title,
@@ -199,11 +201,12 @@ class FocusViewModel(
 
     fun markDone() {
         viewModelScope.launch {
+            val title = activeTask?.title.orEmpty()
             activeSession?.let { session ->
                 val doneSession = session.copy(status = FocusSessionStatus.DONE, remainingMsWhenPaused = 0L)
                 focusRepository.update(doneSession)
                 activeSession = doneSession
-                onSessionFinishedHook(doneSession)
+                onSessionFinishedHook(doneSession, title)
             }
             activeTask?.let { task ->
                 taskRepository.update(
@@ -262,9 +265,8 @@ class FocusViewModel(
         }
     }
 
-    @Suppress("UNUSED_PARAMETER")
-    private fun onSessionFinishedHook(session: FocusSessionEntity) {
-        // Hook for alarm notification (Phase 7) and XP (Phase 10)
+    private fun onSessionFinishedHook(session: FocusSessionEntity, title: String) {
+        reminderScheduler?.showFocusFinishedNotification(title, session.plannedMin)
     }
 
     companion object {
@@ -272,10 +274,11 @@ class FocusViewModel(
             taskId: Long,
             taskRepository: TaskRepository,
             focusRepository: FocusRepository,
+            reminderScheduler: ReminderScheduler,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return FocusViewModel(taskId, taskRepository, focusRepository) as T
+                return FocusViewModel(taskId, taskRepository, focusRepository, reminderScheduler) as T
             }
         }
     }

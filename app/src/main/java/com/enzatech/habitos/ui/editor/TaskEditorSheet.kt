@@ -1,5 +1,10 @@
 package com.enzatech.habitos.ui.editor
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,6 +24,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,9 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.enzatech.habitos.R
 import com.enzatech.habitos.data.db.LifeAreaEntity
 import com.enzatech.habitos.ui.components.AreaChip
@@ -80,9 +88,34 @@ fun TaskEditorContent(
     bufferMultiplier: Float,
     onSave: (TaskEditorDraft) -> Unit,
 ) {
+    val context = LocalContext.current
     var draft by remember(initialDraft.id) { mutableStateOf(initialDraft) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showNotifRationale by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) {
+        onSave(draft)
+    }
+
+    fun handleSaveClick() {
+        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            draft.reminderEnabled &&
+            draft.scheduledEpochDay != null &&
+            draft.startMinute != null &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+
+        if (needsPermission) {
+            showNotifRationale = true
+        } else {
+            onSave(draft)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -218,7 +251,7 @@ fun TaskEditorContent(
         BigButton(
             text = stringResource(id = R.string.editor_save),
             enabled = draft.title.isNotBlank(),
-            onClick = { onSave(draft) },
+            onClick = { handleSaveClick() },
         )
         Spacer(modifier = Modifier.height(8.dp))
     }
@@ -242,6 +275,41 @@ fun TaskEditorContent(
                 showTimePicker = false
             },
             onDismiss = { showTimePicker = false },
+        )
+    }
+
+    if (showNotifRationale) {
+        AlertDialog(
+            onDismissRequest = {
+                showNotifRationale = false
+                onSave(draft)
+            },
+            title = { Text(text = stringResource(id = R.string.notif_permission_title)) },
+            text = { Text(text = stringResource(id = R.string.notif_permission_rationale)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showNotifRationale = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            onSave(draft)
+                        }
+                    },
+                ) {
+                    Text(text = stringResource(id = R.string.notif_permission_allow))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showNotifRationale = false
+                        onSave(draft)
+                    },
+                ) {
+                    Text(text = stringResource(id = R.string.notif_permission_not_now))
+                }
+            },
         )
     }
 }

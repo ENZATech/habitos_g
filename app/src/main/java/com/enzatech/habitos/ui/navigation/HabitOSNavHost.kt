@@ -15,6 +15,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,11 +42,20 @@ import com.enzatech.habitos.ui.today.TodayRoute
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
 
 @Composable
-fun HabitOSAppScaffold(container: AppContainer? = null) {
+fun HabitOSAppScaffold(
+    container: AppContainer? = null,
+    initialFocusTaskId: Long? = null,
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = currentRoute?.startsWith("focus/") != true
+
+    LaunchedEffect(initialFocusTaskId) {
+        if (initialFocusTaskId != null && initialFocusTaskId > 0L) {
+            navController.navigate("focus/$initialFocusTaskId")
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

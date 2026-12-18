@@ -49,6 +49,7 @@ fun FocusRoute(
             taskId = taskId,
             taskRepository = container.taskRepository,
             focusRepository = container.focusRepository,
+            reminderScheduler = container.reminderScheduler,
         ),
     )
     val uiState by vm.uiState.collectAsStateWithLifecycle()

@@ -12,10 +12,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as HabitOSApp).container
+        val focusTaskId = intent?.getLongExtra(EXTRA_FOCUS_TASK_ID, 0L)?.takeIf { it > 0L }
         setContent {
             HabitOSTheme {
-                HabitOSAppScaffold(container = container)
+                HabitOSAppScaffold(
+                    container = container,
+                    initialFocusTaskId = focusTaskId,
+                )
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_FOCUS_TASK_ID = "extra_focus_task_id"
     }
 }
