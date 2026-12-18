@@ -1,0 +1,25 @@
+Merged default JDK locations into /home/runner/.m2/toolchains.xml
+Preparing cache for cleanup.
+Restore Gradle state from cache
+Fetched 10 of 79 checksums
+Fetched 20 of 79 checksums
+Fetched 30 of 79 checksums
+Fetched 40 of 79 checksums
+Fetched 50 of 79 checksums
+Fetched 60 of 79 checksums
+Fetched 70 of 79 checksums
+Fetched 79 of 79 checksums
+✗ Found unknown Gradle Wrapper JAR files:
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 gradle/wrapper/gradle-wrapper.jar
+Error: Error: At least one Gradle Wrapper Jar failed validation!
+  See https://github.com/gradle/actions/blob/main/docs/wrapper-validation.md#validation-failures
+✗ Found unknown Gradle Wrapper JAR files:
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 gradle/wrapper/gradle-wrapper.jar
+Error: At least one Gradle Wrapper Jar failed validation!
+  See https://github.com/gradle/actions/blob/main/docs/wrapper-validation.md#validation-failures
+✗ Found unknown Gradle Wrapper JAR files:
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 gradle/wrapper/gradle-wrapper.jar
+    at Object.validateWrappers (/home/runner/work/_actions/gradle/actions/v4/dist/setup-gradle/main/index.js:160090:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.setup (/home/runner/work/_actions/gradle/actions/v4/dist/setup-gradle/main/index.js:159551:5)
+    at async run (/home/runner/work/_actions/gradle/actions/v4/dist/setup-gradle/main/index.js:156025:9)
