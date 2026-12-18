@@ -36,10 +36,13 @@ import com.enzatech.habitos.di.AppContainer
 import com.enzatech.habitos.ui.focus.FocusRoute
 import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.plan.PlanRoute
+import com.enzatech.habitos.ui.routines.RoutineRunRoute
+import com.enzatech.habitos.ui.routines.RoutinesRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 import com.enzatech.habitos.ui.today.TodayRoute
 
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
+const val ROUTINE_RUN_ROUTE_PATTERN = "routine_run/{routineId}"
 
 @Composable
 fun HabitOSAppScaffold(
@@ -49,7 +52,8 @@ fun HabitOSAppScaffold(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showBottomBar = currentRoute?.startsWith("focus/") != true
+    val showBottomBar = currentRoute?.startsWith("focus/") != true &&
+        currentRoute?.startsWith("routine_run/") != true
 
     LaunchedEffect(initialFocusTaskId) {
         if (initialFocusTaskId != null && initialFocusTaskId > 0L) {
@@ -97,9 +101,8 @@ fun HabitOSNavHost(
                             restoreState = true
                         }
                     },
-                    onStartFocus = { taskId ->
-                        navController.navigate("focus/$taskId")
-                    },
+                    onStartFocus = { taskId -> navController.navigate("focus/$taskId") },
+                    onRunRoutine = { routineId -> navController.navigate("routine_run/$routineId") },
                 )
             } else {
                 TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
@@ -120,7 +123,14 @@ fun HabitOSNavHost(
             }
         }
         composable(route = HabitOSDestination.ROUTINES.route) {
-            TabPlaceholderScreen(title = stringResource(id = R.string.nav_routines))
+            if (container != null) {
+                RoutinesRoute(
+                    container = container,
+                    onRunRoutine = { routineId -> navController.navigate("routine_run/$routineId") },
+                )
+            } else {
+                TabPlaceholderScreen(title = stringResource(id = R.string.nav_routines))
+            }
         }
         composable(route = HabitOSDestination.ME.route) {
             TabPlaceholderScreen(title = stringResource(id = R.string.nav_me))
@@ -133,6 +143,19 @@ fun HabitOSNavHost(
             if (container != null) {
                 FocusRoute(
                     taskId = taskId,
+                    container = container,
+                    onExit = { navController.popBackStack() },
+                )
+            }
+        }
+        composable(
+            route = ROUTINE_RUN_ROUTE_PATTERN,
+            arguments = listOf(navArgument("routineId") { type = NavType.LongType }),
+        ) { backStackEntry ->
+            val routineId = backStackEntry.arguments?.getLong("routineId") ?: 0L
+            if (container != null) {
+                RoutineRunRoute(
+                    routineId = routineId,
                     container = container,
                     onExit = { navController.popBackStack() },
                 )

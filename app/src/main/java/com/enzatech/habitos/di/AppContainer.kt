@@ -31,6 +31,6 @@ class AppContainer(context: Context) {
 
     val taskRepository: TaskRepository = TaskRepository(database.taskDao(), reminderScheduler)
     val areaRepository: AreaRepository = AreaRepository(database.lifeAreaDao())
-    val routineRepository: RoutineRepository = RoutineRepository(database.routineDao())
+    val routineRepository: RoutineRepository = RoutineRepository(database.routineDao(), reminderScheduler)
     val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
 }

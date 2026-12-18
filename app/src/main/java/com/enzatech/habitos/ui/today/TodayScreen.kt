@@ -55,6 +55,7 @@ fun TodayRoute(
     container: AppContainer,
     onOpenInbox: () -> Unit,
     onStartFocus: (Long) -> Unit,
+    onRunRoutine: (Long) -> Unit,
 ) {
     val vm: TodayViewModel = viewModel(
         factory = TodayViewModel.factory(
@@ -76,7 +77,7 @@ fun TodayRoute(
         onCloseEditor = vm::closeEditor,
         onSaveEditor = vm::saveEditor,
         onStartFocus = onStartFocus,
-        onRunRoutine = { vm.showComingSoonMessage(R.string.today_routine_coming_soon) },
+        onRunRoutine = onRunRoutine,
         onOpenInbox = onOpenInbox,
         onClearSnackbar = vm::clearSnackbarMessage,
         onConfettiFinished = vm::clearConfetti,

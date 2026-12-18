@@ -71,7 +71,6 @@
     <string name="today_collapse_later_cd">Collapse later tasks</string>
     <string name="today_task_checkbox_cd">Mark %1$s as done</string>
     <string name="today_routine_steps_summary">%1$d steps · %2$d min</string>
-    <string name="today_routine_coming_soon">Routine runner arrives in Phase 8</string>
 
     <!-- Phase 5: Plan -->
     <string name="plan_schedule_fab">Schedule</string>
@@ -123,4 +122,30 @@
     <string name="notif_permission_rationale">HabitOS uses local notifications to nudge you when a planned task is about to start.</string>
     <string name="notif_permission_allow">Allow</string>
     <string name="notif_permission_not_now">Not now</string>
+
+    <!-- Phase 8: Routines -->
+    <string name="routines_new_button">New routine</string>
+    <string name="routines_empty_title">Start with a gentle routine</string>
+    <string name="routines_empty_body">Pick a ready-made template or build your own step by step.</string>
+    <string name="routines_template_morning">Add Morning routine</string>
+    <string name="routines_template_night">Add Night routine</string>
+    <string name="routine_editor_new">New routine</string>
+    <string name="routine_editor_edit">Edit routine</string>
+    <string name="routine_editor_name">Routine name</string>
+    <string name="routine_editor_days">Days</string>
+    <string name="routine_editor_essential">Essential (kept on rough days)</string>
+    <string name="routine_editor_steps">Steps</string>
+    <string name="routine_editor_step_hint">Step title</string>
+    <string name="routine_editor_step_min">Min</string>
+    <string name="routine_editor_move_up_cd">Move step up</string>
+    <string name="routine_editor_move_down_cd">Move step down</string>
+    <string name="routine_editor_delete">Delete routine</string>
+    <string name="routine_run_step_counter">Step %1$d of %2$d</string>
+    <string name="routine_run_done_step">Done step</string>
+    <string name="routine_run_skip">Skip</string>
+    <string name="routine_run_back">Back</string>
+    <string name="routine_run_exit_cd">Leave routine</string>
+    <string name="routine_run_finished_title">Nice work! Routine complete.</string>
+    <string name="routine_run_finished_body">You finished %1$s. Take a breath.</string>
+    <string name="routine_run_finish_button">Done</string>
 </resources>

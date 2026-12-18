@@ -13,6 +13,10 @@ import com.enzatech.habitos.data.db.TaskDao
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 class AreaRepository(private val dao: LifeAreaDao) {
     fun observeAll(): Flow<List<LifeAreaEntity>> = dao.observeAll()
@@ -61,7 +65,10 @@ class TaskRepository(
     }
 }
 
-class RoutineRepository(private val dao: RoutineDao) {
+class RoutineRepository(
+    private val dao: RoutineDao,
+    private val reminderScheduler: ReminderScheduler? = null,
+) {
     fun observeActiveRoutinesWithSteps(): Flow<List<RoutineWithSteps>> = dao.observeActiveRoutinesWithSteps()
     fun observeLog(routineId: Long, epochDay: Long): Flow<RoutineLogEntity?> = dao.observeLog(routineId, epochDay)
 
@@ -79,15 +86,43 @@ class RoutineRepository(private val dao: RoutineDao) {
         if (orderedSteps.isNotEmpty()) {
             dao.insertSteps(orderedSteps)
         }
+
+        val startMin = routine.startMinute
+        if (routine.isActive && startMin != null && routine.daysMask != 0) {
+            val nextMillis = computeNextRoutineTriggerMillis(routine.daysMask, startMin)
+            if (nextMillis != null) {
+                reminderScheduler?.scheduleForRoutine(routineId, routine.name, nextMillis)
+            }
+        } else {
+            reminderScheduler?.cancelForRoutine(routineId)
+        }
+
         return routineId
     }
 
     suspend fun deleteRoutine(id: Long) {
         dao.deleteStepsForRoutine(id)
         dao.deleteRoutine(id)
+        reminderScheduler?.cancelForRoutine(id)
     }
 
     suspend fun upsertLog(log: RoutineLogEntity): Long = dao.upsertLog(log)
+
+    private fun computeNextRoutineTriggerMillis(daysMask: Int, startMinute: Int): Long? {
+        val nowMillis = System.currentTimeMillis()
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val time = LocalTime.of((startMinute / 60).coerceIn(0, 23), (startMinute % 60).coerceIn(0, 59))
+        for (offset in 0..7) {
+            val candidateDay = today.plusDays(offset.toLong())
+            val bit = 1 shl (candidateDay.dayOfWeek.value - 1)
+            if ((daysMask and bit) != 0) {
+                val millis = ZonedDateTime.of(candidateDay, time, zone).toInstant().toEpochMilli()
+                if (millis > nowMillis) return millis
+            }
+        }
+        return null
+    }
 }
 
 class FocusRepository(private val dao: FocusSessionDao) {
