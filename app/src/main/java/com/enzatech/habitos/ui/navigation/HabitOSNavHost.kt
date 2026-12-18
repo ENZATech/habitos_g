@@ -29,10 +29,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.enzatech.habitos.R
+import com.enzatech.habitos.di.AppContainer
+import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
 @Composable
-fun HabitOSAppScaffold() {
+fun HabitOSAppScaffold(container: AppContainer? = null) {
     val navController = rememberNavController()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -40,6 +42,7 @@ fun HabitOSAppScaffold() {
     ) { innerPadding ->
         HabitOSNavHost(
             navController = navController,
+            container = container,
             modifier = Modifier.padding(innerPadding),
         )
     }
@@ -48,6 +51,7 @@ fun HabitOSAppScaffold() {
 @Composable
 fun HabitOSNavHost(
     navController: NavHostController,
+    container: AppContainer? = null,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -55,10 +59,24 @@ fun HabitOSNavHost(
         startDestination = HabitOSDestination.TODAY.route,
         modifier = modifier.fillMaxSize(),
     ) {
-        HabitOSDestination.entries.forEach { destination ->
-            composable(route = destination.route) {
-                TabPlaceholderScreen(title = stringResource(id = destination.labelRes))
+        composable(route = HabitOSDestination.TODAY.route) {
+            TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
+        }
+        composable(route = HabitOSDestination.INBOX.route) {
+            if (container != null) {
+                InboxRoute(container = container)
+            } else {
+                TabPlaceholderScreen(title = stringResource(id = R.string.nav_inbox))
             }
+        }
+        composable(route = HabitOSDestination.PLAN.route) {
+            TabPlaceholderScreen(title = stringResource(id = R.string.nav_plan))
+        }
+        composable(route = HabitOSDestination.ROUTINES.route) {
+            TabPlaceholderScreen(title = stringResource(id = R.string.nav_routines))
+        }
+        composable(route = HabitOSDestination.ME.route) {
+            TabPlaceholderScreen(title = stringResource(id = R.string.nav_me))
         }
     }
 }
@@ -138,16 +156,8 @@ private fun TabPlaceholderScreen(title: String) {
 
 @Preview(showBackground = true)
 @Composable
-private fun HabitOSAppScaffoldLightPreview() {
-    HabitOSTheme(darkTheme = false) {
-        HabitOSAppScaffold()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun HabitOSAppScaffoldDarkPreview() {
-    HabitOSTheme(darkTheme = true) {
+private fun HabitOSAppScaffoldPreview() {
+    HabitOSTheme {
         HabitOSAppScaffold()
     }
 }

@@ -12,4 +12,43 @@
     <!-- Phase 1 placeholders -->
     <string name="placeholder_coming_soon">Coming up in the next phases</string>
     <string name="cd_progress_percent">%1$d percent complete</string>
+
+    <!-- Phase 3: Inbox -->
+    <string name="inbox_capture_hint">What\'s on your mind?</string>
+    <string name="inbox_add_cd">Add task to inbox</string>
+    <string name="inbox_mic_cd">Speak to capture task</string>
+    <string name="inbox_voice_prompt">Say what\'s on your mind</string>
+    <string name="inbox_swipe_do_today">Do today</string>
+    <string name="inbox_swipe_delete">Delete</string>
+    <string name="inbox_moved_today">Moved to Today</string>
+    <string name="inbox_deleted_snackbar">Task deleted</string>
+    <string name="inbox_undo">Undo</string>
+    <string name="inbox_empty_title">Your mind is clear</string>
+    <string name="inbox_empty_body">Drop any thought above and sort it later.</string>
+    <string name="inbox_empty_action">Add a thought</string>
+
+    <!-- Phase 3: Task editor -->
+    <string name="editor_title_edit">Edit task</string>
+    <string name="editor_title_new">New task</string>
+    <string name="editor_field_title">Task title</string>
+    <string name="editor_field_notes">Notes</string>
+    <string name="editor_section_area">Life area</string>
+    <string name="editor_section_schedule">Schedule</string>
+    <string name="editor_pick_date">Pick date</string>
+    <string name="editor_pick_time">Pick start time</string>
+    <string name="editor_clear">Clear</string>
+    <string name="editor_ok">OK</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_section_duration">Duration</string>
+    <string name="editor_minutes_short">%1$d min</string>
+    <string name="editor_estimate_label">Your estimate (min)</string>
+    <string name="editor_plan_for_buffer">Plan for %1$d min</string>
+    <string name="editor_big3_label">Big 3 priority</string>
+    <string name="editor_big3_cd">Toggle Big 3 priority</string>
+    <string name="editor_reminder_label">Reminder</string>
+    <string name="editor_subtasks_label">Subtasks</string>
+    <string name="editor_subtask_hint">Add a small step</string>
+    <string name="editor_subtask_add_cd">Add subtask</string>
+    <string name="editor_subtask_remove_cd">Remove subtask</string>
+    <string name="editor_save">Save</string>
 </resources>

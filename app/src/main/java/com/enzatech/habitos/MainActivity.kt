@@ -11,9 +11,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val container = (application as HabitOSApp).container
         setContent {
             HabitOSTheme {
-                HabitOSAppScaffold()
+                HabitOSAppScaffold(container = container)
             }
         }
     }
