@@ -33,4 +33,8 @@ class AppContainer(context: Context) {
     val areaRepository: AreaRepository = AreaRepository(database.lifeAreaDao())
     val routineRepository: RoutineRepository = RoutineRepository(database.routineDao(), reminderScheduler)
     val focusRepository: FocusRepository = FocusRepository(database.focusSessionDao())
+
+    val rolloverUseCase: com.enzatech.habitos.domain.RolloverUseCase by lazy {
+    com.enzatech.habitos.domain.RolloverUseCase(taskRepository)
+    }
 }

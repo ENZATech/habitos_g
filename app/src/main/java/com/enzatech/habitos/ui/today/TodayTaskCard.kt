@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.enzatech.habitos.R
 import com.enzatech.habitos.data.db.TaskStatus
+import com.enzatech.habitos.domain.RecoveryRules
 import com.enzatech.habitos.ui.components.AreaChip
 import com.enzatech.habitos.ui.components.HabitOSCard
 import com.enzatech.habitos.ui.components.rememberAnimationsEnabled
@@ -49,9 +52,11 @@ fun TodayTaskCard(
     onToggleBig3: () -> Unit,
     onTap: () -> Unit,
     onStartFocus: () -> Unit,
+    onKeepsMovingClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val isDone = item.task.status == TaskStatus.DONE
+    val showKeepsMoving = !isDone && RecoveryRules.isKeepsMoving(item.task.rolledOverCount)
     val haptic = LocalHapticFeedback.current
     val animationsEnabled = rememberAnimationsEnabled()
     val scale = remember { Animatable(1f) }
@@ -121,6 +126,21 @@ fun TodayTaskCard(
                         text = timeLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (showKeepsMoving) {
+                    AssistChip(
+                        onClick = onKeepsMovingClick,
+                        label = {
+                            Text(
+                                text = stringResource(id = R.string.keeps_moving_chip),
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        },
+                        colors = AssistChipDefaults.assistChipColors(
+                            containerColor = HabitOSTheme.colors.warning.copy(alpha = 0.16f),
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                     )
                 }
             }

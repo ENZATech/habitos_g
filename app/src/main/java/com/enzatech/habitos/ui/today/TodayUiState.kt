@@ -44,6 +44,9 @@ data class TodayUiState(
     val editingDraft: TaskEditorDraft? = null,
     val confettiTrigger: Int = 0,
     val snackbarMessageRes: Int? = null,
+    val isBadDay: Boolean = false,
+    val showBadDaySheet: Boolean = false,
+    val keepsMovingTask: TaskEntity? = null,
 ) {
     val totalCount: Int get() = allTasks.size
     val doneCount: Int get() = allTasks.count { it.task.status == TaskStatus.DONE }

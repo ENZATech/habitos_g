@@ -63,6 +63,32 @@ class TaskRepository(
         dao.deleteWithSubtasks(id)
         reminderScheduler?.cancelFor(id)
     }
+
+    suspend fun rollOverPastTasks(todayEpochDay: Long): Int {
+    val pastTasks = taskDao.getOpenTasksBeforeDay(todayEpochDay)
+    pastTasks.forEach { task ->
+        val updated = com.enzatech.habitos.domain.RecoveryRules.applyRollover(task, todayEpochDay)
+        taskDao.update(updated)
+        reminderScheduler.cancelTaskReminders(task.id)
+    }
+    return pastTasks.size
+    }
+
+    suspend fun moveTasksToDay(taskIds: List<Long>, targetEpochDay: Long) {
+        taskIds.forEach { id ->
+            val existing = taskDao.getById(id) ?: return@forEach
+            val updated = existing.copy(
+                scheduledEpochDay = targetEpochDay,
+                startMinute = null,
+                isBig3 = false,
+            )
+            taskDao.update(updated)
+            reminderScheduler.cancelTaskReminders(id)
+        }
+    }
+
+    suspend fun getDoneCountInRange(startEpochDay: Long, endEpochDay: Long): Int =
+    taskDao.getDoneCountInRange(startEpochDay, endEpochDay)
 }
 
 class RoutineRepository(

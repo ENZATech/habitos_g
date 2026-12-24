@@ -67,6 +67,15 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks")
     suspend fun deleteAll()
+
+    @Query(
+    """
+    SELECT COUNT(*) FROM tasks
+    WHERE status = 'DONE'
+      AND scheduledEpochDay BETWEEN :startEpochDay AND :endEpochDay
+    """
+)
+suspend fun getDoneCountInRange(startEpochDay: Long, endEpochDay: Long): Int
 }
 
 @Dao

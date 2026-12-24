@@ -47,6 +47,8 @@ import com.enzatech.habitos.ui.components.TimelineTaskBlock
 import com.enzatech.habitos.ui.editor.TaskEditorDraft
 import com.enzatech.habitos.ui.editor.TaskEditorSheet
 import com.enzatech.habitos.ui.editor.parseHexColor
+import com.enzatech.habitos.ui.recovery.BadDayConfirmSheet
+import com.enzatech.habitos.ui.recovery.KeepsMovingSheet
 import com.enzatech.habitos.ui.theme.AreaPalette
 import com.enzatech.habitos.ui.theme.HabitOSTheme
 
@@ -56,6 +58,7 @@ fun TodayRoute(
     onOpenInbox: () -> Unit,
     onStartFocus: (Long) -> Unit,
     onRunRoutine: (Long) -> Unit,
+    onOpenWeeklyReset: () -> Unit,
 ) {
     val vm: TodayViewModel = viewModel(
         factory = TodayViewModel.factory(
@@ -63,6 +66,7 @@ fun TodayRoute(
             areaRepository = container.areaRepository,
             routineRepository = container.routineRepository,
             settingsStore = container.settingsStore,
+            statsStore = container.statsStore,
         ),
     )
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -81,6 +85,15 @@ fun TodayRoute(
         onOpenInbox = onOpenInbox,
         onClearSnackbar = vm::clearSnackbarMessage,
         onConfettiFinished = vm::clearConfetti,
+        onRoughDayClick = vm::openBadDaySheet,
+        onDismissBadDaySheet = vm::closeBadDaySheet,
+        onConfirmBadDay = vm::activateBadDay,
+        onClearBadDay = vm::clearBadDay,
+        onKeepsMovingClick = vm::openKeepsMoving,
+        onDismissKeepsMoving = vm::closeKeepsMoving,
+        onMakeKeepsMovingSmaller = vm::makeKeepsMovingSmaller,
+        onDropTask = vm::dropTask,
+        onOpenWeeklyReset = onOpenWeeklyReset,
     )
 }
 
@@ -99,6 +112,15 @@ fun TodayScreen(
     onOpenInbox: () -> Unit,
     onClearSnackbar: () -> Unit,
     onConfettiFinished: () -> Unit,
+    onRoughDayClick: () -> Unit = {},
+    onDismissBadDaySheet: () -> Unit = {},
+    onConfirmBadDay: () -> Unit = {},
+    onClearBadDay: () -> Unit = {},
+    onKeepsMovingClick: (TaskEntity) -> Unit = {},
+    onDismissKeepsMoving: () -> Unit = {},
+    onMakeKeepsMovingSmaller: (TaskEntity) -> Unit = {},
+    onDropTask: (TaskEntity) -> Unit = {},
+    onOpenWeeklyReset: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarText = uiState.snackbarMessageRes?.let { stringResource(id = it) }
@@ -124,7 +146,11 @@ fun TodayScreen(
                 totalCount = uiState.totalCount,
                 progress = uiState.progress,
                 viewMode = uiState.viewMode,
+                isBadDay = uiState.isBadDay,
                 onToggleViewMode = onToggleViewMode,
+                onRoughDayClick = onRoughDayClick,
+                onClearBadDay = onClearBadDay,
+                onOpenWeeklyReset = onOpenWeeklyReset,
             )
 
             if (uiState.allTasks.isEmpty() && uiState.routinesToday.isEmpty()) {
@@ -158,6 +184,7 @@ fun TodayScreen(
                     onOpenEditor = onOpenEditor,
                     onStartFocus = onStartFocus,
                     onRunRoutine = onRunRoutine,
+                    onKeepsMovingClick = onKeepsMovingClick,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -185,6 +212,23 @@ fun TodayScreen(
             onSave = onSaveEditor,
         )
     }
+
+    if (uiState.showBadDaySheet) {
+        BadDayConfirmSheet(
+            onConfirm = onConfirmBadDay,
+            onDismiss = onDismissBadDaySheet,
+        )
+    }
+
+    uiState.keepsMovingTask?.let { task ->
+        KeepsMovingSheet(
+            task = task,
+            onMakeSmaller = { onMakeKeepsMovingSmaller(task) },
+            onPickTime = { onOpenEditor(task) },
+            onDrop = { onDropTask(task) },
+            onDismiss = onDismissKeepsMoving,
+        )
+    }
 }
 
 @Composable
@@ -196,6 +240,7 @@ private fun TodayListContent(
     onOpenEditor: (TaskEntity) -> Unit,
     onStartFocus: (Long) -> Unit,
     onRunRoutine: (Long) -> Unit,
+    onKeepsMovingClick: (TaskEntity) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -215,6 +260,7 @@ private fun TodayListContent(
                     onToggleBig3 = { onToggleBig3(item.task) },
                     onTap = { onOpenEditor(item.task) },
                     onStartFocus = { onStartFocus(item.task.id) },
+                    onKeepsMovingClick = { onKeepsMovingClick(item.task) },
                 )
             }
         }
@@ -231,6 +277,7 @@ private fun TodayListContent(
                     onToggleBig3 = { onToggleBig3(nowItem.task) },
                     onTap = { onOpenEditor(nowItem.task) },
                     onStartFocus = { onStartFocus(nowItem.task.id) },
+                    onKeepsMovingClick = { onKeepsMovingClick(nowItem.task) },
                 )
             }
         }
@@ -247,6 +294,7 @@ private fun TodayListContent(
                     onToggleBig3 = { onToggleBig3(nextItem.task) },
                     onTap = { onOpenEditor(nextItem.task) },
                     onStartFocus = { onStartFocus(nextItem.task.id) },
+                    onKeepsMovingClick = { onKeepsMovingClick(nextItem.task) },
                 )
             }
         }
@@ -281,6 +329,7 @@ private fun TodayListContent(
                         onToggleBig3 = { onToggleBig3(item.task) },
                         onTap = { onOpenEditor(item.task) },
                         onStartFocus = { onStartFocus(item.task.id) },
+                        onKeepsMovingClick = { onKeepsMovingClick(item.task) },
                     )
                 }
             }

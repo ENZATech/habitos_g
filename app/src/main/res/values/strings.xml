@@ -148,4 +148,38 @@
     <string name="routine_run_finished_title">Nice work! Routine complete.</string>
     <string name="routine_run_finished_body">You finished %1$s. Take a breath.</string>
     <string name="routine_run_finish_button">Done</string>
+
+    <!-- Phase 9: Recovery tools -->
+<string name="rough_day_chip">Rough day?</string>
+<string name="gentle_day_banner">Gentle day on. Finishing one thing counts.</string>
+<string name="gentle_day_turn_off">Turn off</string>
+<string name="bad_day_sheet_title">Keep only the essentials today?</string>
+<string name="bad_day_sheet_body">We\'ll keep up to 3 top tasks and your essential routines, and quietly move everything else to tomorrow.</string>
+<string name="bad_day_confirm">Switch to gentle day</string>
+<string name="bad_day_cancel">Not now</string>
+
+<string name="keeps_moving_chip">Keeps moving</string>
+<string name="keeps_moving_sheet_title">This one keeps moving</string>
+<string name="keeps_moving_sheet_body">No stress — sometimes a task just needs a different shape. What feels right?</string>
+<string name="keeps_moving_smaller">Make it smaller</string>
+<string name="keeps_moving_smaller_sub">Shrink it to a tiny 5-minute starter step</string>
+<string name="keeps_moving_pick_time">Pick a fixed time</string>
+<string name="keeps_moving_pick_time_sub">Give it a calm spot on your timeline</string>
+<string name="keeps_moving_drop">Drop it</string>
+<string name="keeps_moving_drop_sub">Let it go without guilt</string>
+
+<string name="weekly_reset_title">Weekly Reset</string>
+<string name="weekly_reset_chip">Weekly reset</string>
+<string name="weekly_reset_done_count">This week: %1$d done</string>
+<string name="weekly_reset_done_subtitle">Every finished step counts, big or small.</string>
+<string name="weekly_reset_open_heading">Still open from this week</string>
+<string name="weekly_reset_all_clear">Nothing lingering from this week. Nice and clear.</string>
+<string name="weekly_reset_keep">Keep for next week</string>
+<string name="weekly_reset_drop">Drop</string>
+<string name="weekly_reset_monday_heading">Pick your Big 3 for Monday</string>
+<string name="weekly_reset_monday_empty">No tasks on Monday yet — keep any open task above or add one in Plan.</string>
+<string name="weekly_reset_monday_limit">You already picked 3 for Monday</string>
+<string name="weekly_reset_finish">All set</string>
+<string name="weekly_reset_notif_title">Time for a 2-minute Weekly Reset</string>
+<string name="weekly_reset_notif_body">Celebrate what you finished and pick a calm Big 3 for Monday.</string>
 </resources>

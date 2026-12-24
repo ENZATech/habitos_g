@@ -7,9 +7,11 @@ import com.enzatech.habitos.R
 import com.enzatech.habitos.data.db.TaskEntity
 import com.enzatech.habitos.data.db.TaskStatus
 import com.enzatech.habitos.data.prefs.SettingsStore
+import com.enzatech.habitos.data.prefs.StatsStore
 import com.enzatech.habitos.data.repo.AreaRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
+import com.enzatech.habitos.domain.RecoveryRules
 import com.enzatech.habitos.ui.editor.TaskEditorDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +30,8 @@ private data class TodayControls(
     val editingDraft: TaskEditorDraft? = null,
     val confettiTrigger: Int = 0,
     val snackbarMessageRes: Int? = null,
+    val showBadDaySheet: Boolean = false,
+    val keepsMovingTask: TaskEntity? = null,
 )
 
 class TodayViewModel(
@@ -35,6 +39,7 @@ class TodayViewModel(
     private val areaRepository: AreaRepository,
     private val routineRepository: RoutineRepository,
     private val settingsStore: SettingsStore,
+    private val statsStore: StatsStore,
 ) : ViewModel() {
 
     private val todayDate = LocalDate.now()
@@ -43,13 +48,20 @@ class TodayViewModel(
 
     private val controls = MutableStateFlow(TodayControls())
 
+    private val prefsFlow = combine(
+        settingsStore.settingsFlow,
+        statsStore.statsFlow,
+    ) { settings, stats ->
+        settings.bufferMultiplier to (stats.badDayEpochDay == todayEpochDay)
+    }
+
     val uiState: StateFlow<TodayUiState> = combine(
         taskRepository.observeTasksForDay(todayEpochDay),
         areaRepository.observeAll(),
         routineRepository.observeActiveRoutinesWithSteps(),
-        settingsStore.settingsFlow,
+        prefsFlow,
         controls,
-    ) { tasks, areas, routines, settings, ctrl ->
+    ) { tasks, areas, routines, (bufferMultiplier, isBadDay), ctrl ->
         val areaMap = areas.associateBy { it.id }
         val taskItems = tasks.map { TodayTaskItem(task = it, area = areaMap[it.areaId]) }
         val big3 = taskItems.filter { it.task.isBig3 }.take(3)
@@ -57,6 +69,7 @@ class TodayViewModel(
         val nowMin = nowTime.hour * 60 + nowTime.minute
         val routinesToday = routines
             .filter { (it.routine.daysMask and todayWeekdayBit) != 0 }
+            .filter { !isBadDay || it.routine.isEssential }
             .map { TodayRoutineItem(routineWithSteps = it, area = areaMap[it.routine.areaId]) }
 
         TodayUiState(
@@ -66,12 +79,15 @@ class TodayViewModel(
             nowNextLater = computeNowNextLater(taskItems, nowMin),
             routinesToday = routinesToday,
             areas = areas,
-            bufferMultiplier = settings.bufferMultiplier,
+            bufferMultiplier = bufferMultiplier,
             viewMode = ctrl.viewMode,
             laterExpanded = ctrl.laterExpanded,
             editingDraft = ctrl.editingDraft,
             confettiTrigger = ctrl.confettiTrigger,
             snackbarMessageRes = ctrl.snackbarMessageRes,
+            isBadDay = isBadDay,
+            showBadDaySheet = ctrl.showBadDaySheet,
+            keepsMovingTask = ctrl.keepsMovingTask,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -128,7 +144,12 @@ class TodayViewModel(
     fun openEditor(task: TaskEntity) {
         viewModelScope.launch {
             val subtasks = taskRepository.observeSubtasks(task.id).first()
-            controls.update { it.copy(editingDraft = TaskEditorDraft.fromEntity(task, subtasks)) }
+            controls.update {
+                it.copy(
+                    editingDraft = TaskEditorDraft.fromEntity(task, subtasks),
+                    keepsMovingTask = null,
+                )
+            }
         }
     }
 
@@ -185,6 +206,64 @@ class TodayViewModel(
         }
     }
 
+    fun openBadDaySheet() {
+        controls.update { it.copy(showBadDaySheet = true) }
+    }
+
+    fun closeBadDaySheet() {
+        controls.update { it.copy(showBadDaySheet = false) }
+    }
+
+    fun activateBadDay() {
+        viewModelScope.launch {
+            val openTasks = uiState.value.allTasks
+                .map { it.task }
+                .filter { it.status != TaskStatus.DONE && it.status != TaskStatus.SKIPPED }
+            val plan = RecoveryRules.selectBadDayTasks(openTasks)
+            if (plan.moveToTomorrowIds.isNotEmpty()) {
+                taskRepository.moveTasksToDay(
+                    taskIds = plan.moveToTomorrowIds.toList(),
+                    targetEpochDay = todayEpochDay + 1L,
+                )
+            }
+            statsStore.setBadDayEpochDay(todayEpochDay)
+            controls.update { it.copy(showBadDaySheet = false) }
+        }
+    }
+
+    fun clearBadDay() {
+        viewModelScope.launch {
+            statsStore.setBadDayEpochDay(0L)
+        }
+    }
+
+    fun openKeepsMoving(task: TaskEntity) {
+        controls.update { it.copy(keepsMovingTask = task) }
+    }
+
+    fun closeKeepsMoving() {
+        controls.update { it.copy(keepsMovingTask = null) }
+    }
+
+    fun makeKeepsMovingSmaller(task: TaskEntity) {
+        viewModelScope.launch {
+            taskRepository.update(
+                task.copy(
+                    durationMin = 5,
+                    rolledOverCount = 0,
+                ),
+            )
+            controls.update { it.copy(keepsMovingTask = null) }
+        }
+    }
+
+    fun dropTask(task: TaskEntity) {
+        viewModelScope.launch {
+            taskRepository.delete(task)
+            controls.update { it.copy(keepsMovingTask = null) }
+        }
+    }
+
     fun showComingSoonMessage(messageRes: Int) {
         controls.update { it.copy(snackbarMessageRes = messageRes) }
     }
@@ -208,10 +287,17 @@ class TodayViewModel(
             areaRepository: AreaRepository,
             routineRepository: RoutineRepository,
             settingsStore: SettingsStore,
+            statsStore: StatsStore,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return TodayViewModel(taskRepository, areaRepository, routineRepository, settingsStore) as T
+                return TodayViewModel(
+                    taskRepository = taskRepository,
+                    areaRepository = areaRepository,
+                    routineRepository = routineRepository,
+                    settingsStore = settingsStore,
+                    statsStore = statsStore,
+                ) as T
             }
         }
     }

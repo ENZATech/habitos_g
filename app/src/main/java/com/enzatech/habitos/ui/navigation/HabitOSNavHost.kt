@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -36,6 +37,8 @@ import com.enzatech.habitos.di.AppContainer
 import com.enzatech.habitos.ui.focus.FocusRoute
 import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.plan.PlanRoute
+import com.enzatech.habitos.ui.recovery.WeeklyResetScreen
+import com.enzatech.habitos.ui.recovery.WeeklyResetViewModel
 import com.enzatech.habitos.ui.routines.RoutineRunRoute
 import com.enzatech.habitos.ui.routines.RoutinesRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
@@ -43,21 +46,30 @@ import com.enzatech.habitos.ui.today.TodayRoute
 
 const val FOCUS_ROUTE_PATTERN = "focus/{taskId}"
 const val ROUTINE_RUN_ROUTE_PATTERN = "routine_run/{routineId}"
+const val WEEKLY_RESET_ROUTE = "weekly_reset"
 
 @Composable
 fun HabitOSAppScaffold(
     container: AppContainer? = null,
     initialFocusTaskId: Long? = null,
+    openWeeklyReset: Boolean = false,
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = currentRoute?.startsWith("focus/") != true &&
-        currentRoute?.startsWith("routine_run/") != true
+        currentRoute?.startsWith("routine_run/") != true &&
+        currentRoute != WEEKLY_RESET_ROUTE
 
     LaunchedEffect(initialFocusTaskId) {
         if (initialFocusTaskId != null && initialFocusTaskId > 0L) {
             navController.navigate("focus/$initialFocusTaskId")
+        }
+    }
+
+    LaunchedEffect(openWeeklyReset) {
+        if (openWeeklyReset) {
+            navController.navigate(WEEKLY_RESET_ROUTE)
         }
     }
 
@@ -103,6 +115,7 @@ fun HabitOSNavHost(
                     },
                     onStartFocus = { taskId -> navController.navigate("focus/$taskId") },
                     onRunRoutine = { routineId -> navController.navigate("routine_run/$routineId") },
+                    onOpenWeeklyReset = { navController.navigate(WEEKLY_RESET_ROUTE) },
                 )
             } else {
                 TabPlaceholderScreen(title = stringResource(id = R.string.nav_today))
@@ -158,6 +171,17 @@ fun HabitOSNavHost(
                     routineId = routineId,
                     container = container,
                     onExit = { navController.popBackStack() },
+                )
+            }
+        }
+        composable(route = WEEKLY_RESET_ROUTE) {
+            if (container != null) {
+                val vm: WeeklyResetViewModel = viewModel(
+                    factory = WeeklyResetViewModel.factory(container.taskRepository),
+                )
+                WeeklyResetScreen(
+                    viewModel = vm,
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
         }
