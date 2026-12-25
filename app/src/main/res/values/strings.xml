@@ -212,4 +212,49 @@
 <string name="ach_first_routine_desc">Complete a full routine from start to finish</string>
 <string name="ach_twenty_tasks_title">20 tasks done</string>
 <string name="ach_twenty_tasks_desc">Check off 20 tasks total</string>
+
+<!-- Phase 11: Settings and reliability -->
+<string name="settings_title">Settings</string>
+<string name="settings_back_cd">Back</string>
+
+<string name="settings_appearance_heading">Appearance</string>
+<string name="settings_theme_label">Theme</string>
+<string name="settings_theme_system">System</string>
+<string name="settings_theme_light">Light</string>
+<string name="settings_theme_dark">Dark</string>
+<string name="settings_accent_label">Accent colour</string>
+<string name="settings_accent_indigo">Indigo</string>
+<string name="settings_accent_teal">Teal</string>
+<string name="settings_accent_rose">Rose</string>
+<string name="settings_accent_amber">Amber</string>
+<string name="settings_accent_sage">Sage</string>
+<string name="settings_accent_slate">Slate</string>
+
+<string name="settings_planning_heading">Planning &amp; reminders</string>
+<string name="settings_buffer_label">Time buffer: %1$.2fx</string>
+<string name="settings_buffer_hint">Helps task estimates feel realistic instead of rushed.</string>
+<string name="settings_lead_label">Reminder lead time</string>
+<string name="settings_lead_option_zero">At start</string>
+<string name="settings_lead_option_min">%1$d min</string>
+
+<string name="settings_reliable_heading">Reliable reminders</string>
+<string name="settings_notif_status">Notifications</string>
+<string name="settings_exact_alarm_status">Exact alarms</string>
+<string name="settings_battery_status">Battery optimization</string>
+<string name="settings_status_ok">Ready</string>
+<string name="settings_status_fix">Fix</string>
+<string name="settings_autostart_tip">On Xiaomi/Redmi, Oppo, or Vivo phones, also enable Autostart for HabitOS in phone settings so reminders fire reliably after a reboot.</string>
+
+<string name="settings_backup_heading">Backup &amp; restore</string>
+<string name="settings_backup_desc">Export all your tasks, routines, and settings to a local JSON file, or restore from a previous backup.</string>
+<string name="settings_export_button">Export JSON</string>
+<string name="settings_import_button">Import JSON</string>
+<string name="settings_export_success">Backup saved</string>
+<string name="settings_import_success">Backup restored</string>
+<string name="settings_backup_error">Could not complete backup. Please check the file and try again.</string>
+
+<string name="settings_about_heading">About</string>
+<string name="settings_version_label">HabitOS v%1$s</string>
+<string name="settings_privacy_note">Your data never leaves your phone.</string>
+
 </resources>

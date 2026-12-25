@@ -56,4 +56,14 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setOnboardingDone(done: Boolean) {
         dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
     }
+
+    suspend fun restoreSettings(settings: AppSettings) {
+        dataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = settings.themeMode
+            prefs[Keys.ACCENT_KEY] = settings.accentKey
+            prefs[Keys.BUFFER_MULTIPLIER] = settings.bufferMultiplier
+            prefs[Keys.REMINDER_LEAD_MIN] = settings.reminderLeadMin
+            prefs[Keys.ONBOARDING_DONE] = settings.onboardingDone
+        }
+    }
 }
