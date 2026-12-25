@@ -58,4 +58,8 @@ class StatsStore(private val dataStore: DataStore<Preferences>) {
             prefs[Keys.ACHIEVEMENTS] = updated.achievements
         }
     }
+
+    suspend fun setBadDayEpochDay(epochDay: Long) {
+        updateStats { it.copy(badDayEpochDay = epochDay) }
+    }
 }

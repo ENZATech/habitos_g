@@ -11,6 +11,7 @@ import com.enzatech.habitos.data.db.RoutineStepEntity
 import com.enzatech.habitos.data.db.RoutineWithSteps
 import com.enzatech.habitos.data.db.TaskDao
 import com.enzatech.habitos.data.db.TaskEntity
+import com.enzatech.habitos.domain.RecoveryRules
 import com.enzatech.habitos.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -65,30 +66,30 @@ class TaskRepository(
     }
 
     suspend fun rollOverPastTasks(todayEpochDay: Long): Int {
-    val pastTasks = taskDao.getOpenTasksBeforeDay(todayEpochDay)
-    pastTasks.forEach { task ->
-        val updated = com.enzatech.habitos.domain.RecoveryRules.applyRollover(task, todayEpochDay)
-        taskDao.update(updated)
-        reminderScheduler.cancelTaskReminders(task.id)
-    }
-    return pastTasks.size
+        val pastTasks = dao.getOpenTasksBeforeDay(todayEpochDay)
+        pastTasks.forEach { task ->
+            val updated = RecoveryRules.applyRollover(task, todayEpochDay)
+            dao.update(updated)
+            reminderScheduler?.cancelFor(task.id)
+        }
+        return pastTasks.size
     }
 
     suspend fun moveTasksToDay(taskIds: List<Long>, targetEpochDay: Long) {
         taskIds.forEach { id ->
-            val existing = taskDao.getById(id) ?: return@forEach
+            val existing = dao.getById(id) ?: return@forEach
             val updated = existing.copy(
                 scheduledEpochDay = targetEpochDay,
                 startMinute = null,
                 isBig3 = false,
             )
-            taskDao.update(updated)
-            reminderScheduler.cancelTaskReminders(id)
+            dao.update(updated)
+            reminderScheduler?.cancelFor(id)
         }
     }
 
     suspend fun getDoneCountInRange(startEpochDay: Long, endEpochDay: Long): Int =
-    taskDao.getDoneCountInRange(startEpochDay, endEpochDay)
+        dao.getDoneCountInRange(startEpochDay, endEpochDay)
 }
 
 class RoutineRepository(
