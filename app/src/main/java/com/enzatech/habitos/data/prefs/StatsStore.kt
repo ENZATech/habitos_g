@@ -16,6 +16,10 @@ data class AppStats(
     val lastSuccessEpochDay: Long = -1L,
     val badDayEpochDay: Long = -1L,
     val achievements: Set<String> = emptySet(),
+    val tasksCompleted: Int = 0,
+    val focusCompleted: Int = 0,
+    val routinesCompleted: Int = 0,
+    val successEpochDays: Set<Long> = emptySet(),
 )
 
 class StatsStore(private val dataStore: DataStore<Preferences>) {
@@ -26,6 +30,10 @@ class StatsStore(private val dataStore: DataStore<Preferences>) {
         val LAST_SUCCESS_EPOCH_DAY = longPreferencesKey("lastSuccessEpochDay")
         val BAD_DAY_EPOCH_DAY = longPreferencesKey("badDayEpochDay")
         val ACHIEVEMENTS = stringSetPreferencesKey("achievements")
+        val TASKS_COMPLETED = intPreferencesKey("tasksCompleted")
+        val FOCUS_COMPLETED = intPreferencesKey("focusCompleted")
+        val ROUTINES_COMPLETED = intPreferencesKey("routinesCompleted")
+        val SUCCESS_EPOCH_DAYS = stringSetPreferencesKey("successEpochDays")
     }
 
     val statsFlow: Flow<AppStats> = dataStore.data.map { prefs ->
@@ -36,6 +44,12 @@ class StatsStore(private val dataStore: DataStore<Preferences>) {
             lastSuccessEpochDay = prefs[Keys.LAST_SUCCESS_EPOCH_DAY] ?: -1L,
             badDayEpochDay = prefs[Keys.BAD_DAY_EPOCH_DAY] ?: -1L,
             achievements = prefs[Keys.ACHIEVEMENTS] ?: emptySet(),
+            tasksCompleted = prefs[Keys.TASKS_COMPLETED] ?: 0,
+            focusCompleted = prefs[Keys.FOCUS_COMPLETED] ?: 0,
+            routinesCompleted = prefs[Keys.ROUTINES_COMPLETED] ?: 0,
+            successEpochDays = (prefs[Keys.SUCCESS_EPOCH_DAYS] ?: emptySet())
+                .mapNotNull { it.toLongOrNull() }
+                .toSet(),
         )
     }
 
@@ -48,6 +62,12 @@ class StatsStore(private val dataStore: DataStore<Preferences>) {
                 lastSuccessEpochDay = prefs[Keys.LAST_SUCCESS_EPOCH_DAY] ?: -1L,
                 badDayEpochDay = prefs[Keys.BAD_DAY_EPOCH_DAY] ?: -1L,
                 achievements = prefs[Keys.ACHIEVEMENTS] ?: emptySet(),
+                tasksCompleted = prefs[Keys.TASKS_COMPLETED] ?: 0,
+                focusCompleted = prefs[Keys.FOCUS_COMPLETED] ?: 0,
+                routinesCompleted = prefs[Keys.ROUTINES_COMPLETED] ?: 0,
+                successEpochDays = (prefs[Keys.SUCCESS_EPOCH_DAYS] ?: emptySet())
+                    .mapNotNull { it.toLongOrNull() }
+                    .toSet(),
             )
             val updated = transform(current)
             prefs[Keys.XP] = updated.xp
@@ -56,6 +76,12 @@ class StatsStore(private val dataStore: DataStore<Preferences>) {
             prefs[Keys.LAST_SUCCESS_EPOCH_DAY] = updated.lastSuccessEpochDay
             prefs[Keys.BAD_DAY_EPOCH_DAY] = updated.badDayEpochDay
             prefs[Keys.ACHIEVEMENTS] = updated.achievements
+            prefs[Keys.TASKS_COMPLETED] = updated.tasksCompleted
+            prefs[Keys.FOCUS_COMPLETED] = updated.focusCompleted
+            prefs[Keys.ROUTINES_COMPLETED] = updated.routinesCompleted
+            // Keep the most recent 14 days to keep DataStore tiny
+            val trimmedDays = updated.successEpochDays.sortedDescending().take(14)
+            prefs[Keys.SUCCESS_EPOCH_DAYS] = trimmedDays.map { it.toString() }.toSet()
         }
     }
 

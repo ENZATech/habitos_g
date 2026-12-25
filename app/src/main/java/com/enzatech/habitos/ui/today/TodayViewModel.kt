@@ -12,6 +12,7 @@ import com.enzatech.habitos.data.repo.AreaRepository
 import com.enzatech.habitos.data.repo.RoutineRepository
 import com.enzatech.habitos.data.repo.TaskRepository
 import com.enzatech.habitos.domain.RecoveryRules
+import com.enzatech.habitos.domain.RewardsUseCase
 import com.enzatech.habitos.ui.editor.TaskEditorDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,6 +43,7 @@ class TodayViewModel(
     private val statsStore: StatsStore,
 ) : ViewModel() {
 
+    private val rewardsUseCase = RewardsUseCase(statsStore)
     private val todayDate = LocalDate.now()
     private val todayEpochDay = todayDate.toEpochDay()
     private val todayWeekdayBit = 1 shl (todayDate.dayOfWeek.value - 1)
@@ -276,9 +278,14 @@ class TodayViewModel(
         controls.update { it.copy(confettiTrigger = 0) }
     }
 
-    @Suppress("UNUSED_PARAMETER")
-    private fun onTaskCompletedHook(task: TaskEntity) {
-        // Hook for XP and streak updates in Phase 10
+    private suspend fun onTaskCompletedHook(task: TaskEntity) {
+        val outcome = rewardsUseCase.recordTaskCompleted(
+            isBig3 = task.isBig3,
+            todayEpochDay = todayEpochDay,
+        )
+        if (outcome.wasFreshStart) {
+            controls.update { it.copy(snackbarMessageRes = R.string.streak_fresh_start) }
+        }
     }
 
     companion object {

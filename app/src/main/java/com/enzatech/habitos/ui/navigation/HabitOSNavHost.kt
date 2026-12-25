@@ -39,6 +39,7 @@ import com.enzatech.habitos.ui.inbox.InboxRoute
 import com.enzatech.habitos.ui.plan.PlanRoute
 import com.enzatech.habitos.ui.recovery.WeeklyResetScreen
 import com.enzatech.habitos.ui.recovery.WeeklyResetViewModel
+import com.enzatech.habitos.ui.rewards.RewardsRoute
 import com.enzatech.habitos.ui.routines.RoutineRunRoute
 import com.enzatech.habitos.ui.routines.RoutinesRoute
 import com.enzatech.habitos.ui.theme.HabitOSTheme
@@ -146,7 +147,16 @@ fun HabitOSNavHost(
             }
         }
         composable(route = HabitOSDestination.ME.route) {
-            TabPlaceholderScreen(title = stringResource(id = R.string.nav_me))
+            if (container != null) {
+                RewardsRoute(
+                    container = container,
+                    onOpenSettings = {
+                        // Settings route will be wired in Phase 11
+                    },
+                )
+            } else {
+                TabPlaceholderScreen(title = stringResource(id = R.string.nav_me))
+            }
         }
         composable(
             route = FOCUS_ROUTE_PATTERN,

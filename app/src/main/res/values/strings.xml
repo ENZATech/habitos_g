@@ -182,4 +182,34 @@
 <string name="weekly_reset_finish">All set</string>
 <string name="weekly_reset_notif_title">Time for a 2-minute Weekly Reset</string>
 <string name="weekly_reset_notif_body">Celebrate what you finished and pick a calm Big 3 for Monday.</string>
+
+
+<!-- Phase 10: Rewards -->
+<string name="streak_fresh_start">Fresh start. Day 1 is today.</string>
+<string name="today_all_done_title">All done for today</string>
+<string name="today_all_done_body">You finished everything on your list. Time to rest.</string>
+
+<string name="rewards_title">Me</string>
+<string name="rewards_level_label">Level %1$d</string>
+<string name="rewards_xp_progress">%1$d / %2$d XP to next level</string>
+<string name="rewards_total_xp">%1$d total XP</string>
+<string name="rewards_streak_title">%1$d-day streak</string>
+<string name="rewards_streak_zero">Start your streak today</string>
+<string name="rewards_freeze_tokens">Freeze tokens: %1$d / 3</string>
+<string name="rewards_freeze_hint">Used quietly if you miss a day. Earn 1 every 7-day streak.</string>
+<string name="rewards_last_7_days">Last 7 days</string>
+<string name="rewards_achievements_heading">Achievements</string>
+<string name="rewards_settings_button">Settings</string>
+<string name="rewards_settings_soon">Settings coming in Phase 11</string>
+
+<string name="ach_first_task_title">First task</string>
+<string name="ach_first_task_desc">Complete your very first task</string>
+<string name="ach_three_focus_title">3 focus sessions</string>
+<string name="ach_three_focus_desc">Finish 3 timed focus sessions</string>
+<string name="ach_seven_day_streak_title">7-day streak</string>
+<string name="ach_seven_day_streak_desc">Show up for 7 days in a row</string>
+<string name="ach_first_routine_title">First routine finished</string>
+<string name="ach_first_routine_desc">Complete a full routine from start to finish</string>
+<string name="ach_twenty_tasks_title">20 tasks done</string>
+<string name="ach_twenty_tasks_desc">Check off 20 tasks total</string>
 </resources>
