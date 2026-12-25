@@ -257,4 +257,18 @@
 <string name="settings_version_label">HabitOS v%1$s</string>
 <string name="settings_privacy_note">Your data never leaves your phone.</string>
 
+<!-- Phase 12: Onboarding & release -->
+<string name="onboarding_skip">Skip</string>
+<string name="onboarding_next">Next</string>
+<string name="onboarding_start">Get started</string>
+
+<string name="onboarding_page1_title">Get it out of your head</string>
+<string name="onboarding_page1_body">Drop tasks into Inbox in two taps — by typing or voice. Sort them whenever you\'re ready.</string>
+
+<string name="onboarding_page2_title">See your day, not a wall</string>
+<string name="onboarding_page2_body">Pick a calm Big 3, see time visually on your timeline, and add realistic buffers so nothing feels rushed.</string>
+
+<string name="onboarding_page3_title">Start small, recover kindly</string>
+<string name="onboarding_page3_body">Timed focus sessions, gentle days, and kind streaks that celebrate every win — 100% offline on your phone.</string>
+
 </resources>
